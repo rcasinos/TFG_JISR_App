@@ -1,0 +1,38 @@
+services:
+  db:
+    image: postgres:15
+    container_name: jisr_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: admin
+      POSTGRES_DB: jisr_datalake
+    ports:
+      - "5432:5432"
+    volumes:
+      - jisr_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U admin -d jisr_datalake"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  migrator:
+    image: python:3.12-slim
+    container_name: jisr_migrator
+    working_dir: /app
+    volumes:
+      - .:/app
+    environment:
+      DATABASE_URL: postgresql+psycopg2://admin:admin@db:5432/jisr_datalake
+    command: >
+      sh -c "pip install -q alembic sqlalchemy psycopg2-binary python-dotenv &&
+             alembic upgrade head"
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: "no"
+
+volumes:
+  jisr_pgdata:
+    driver: local

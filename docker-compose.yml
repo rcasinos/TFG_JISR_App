@@ -33,6 +33,22 @@ services:
         condition: service_healthy
     restart: "no"
 
+  api:
+    build: .
+    container_name: jisr_api
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    environment:
+      DATABASE_URL: postgresql+psycopg2://admin:admin@db:5432/jisr_datalake
+    volumes:
+      - .:/app
+    depends_on:
+      db:
+        condition: service_healthy
+      migrator:
+        condition: service_completed_successfully
+
 volumes:
   jisr_pgdata:
     driver: local

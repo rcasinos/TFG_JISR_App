@@ -22,6 +22,7 @@ if config.config_file_name is not None:
 from app.db.base import Base
 import app.models.bronze  # noqa: F401
 import app.models.silver  # noqa: F401
+import app.models.gold    # noqa: F401
 
 target_metadata = Base.metadata
 
